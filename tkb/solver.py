@@ -462,6 +462,17 @@ def solve(p: dict, log=None, stop=None, info=None, keep=None) -> dict:
                 both = m.NewBoolVar("")
                 m.Add(both >= taught[(d, "S")] + taught[(d, "C")] - 1)
                 obj.append((W("o_xa"), both))
+        # số buổi dạy: hướng tới [min_sessions, max_sessions] buổi/tuần
+        min_ses = int(p.get("min_sessions", 5))
+        max_ses = int(p.get("max_sessions", 6))
+        n_ses = sum(taught.values())
+        ses_over = m.NewIntVar(0, D * 2, "")
+        m.Add(ses_over >= n_ses - max_ses)
+        obj.append((W("sessions"), ses_over))
+        if t_load.get(t, 0) >= min_ses * 3:
+            ses_under = m.NewIntVar(0, D * 2, "")
+            m.Add(ses_under >= min_ses - n_ses)
+            obj.append((W("sessions"), ses_under))
 
     gdays = [d for d in p.get("gvcn_days", []) if d in days]
     for c, t in ctx.gvcn_of.items():
@@ -614,6 +625,12 @@ def evaluate(p: dict, lessons: list) -> dict:
         tg = target_days(tt, len(lesson_slots), len(days), bool(tt.get("gvcn")))
         if lesson_slots and ndays > tg:
             issues.append((t, "days", f"lên trường {ndays} ngày (hợp lý: {tg} ngày với {len(lesson_slots)} tiết)"))
+        min_ses = int(p.get("min_sessions", 5))
+        max_ses = int(p.get("max_sessions", 6))
+        if sessions > max_ses:
+            issues.append((t, "sessions", f"dạy {sessions} buổi/tuần (mục tiêu: {min_ses}–{max_ses} buổi)"))
+        elif sessions < min_ses and len(lesson_slots) >= min_ses * 3:
+            issues.append((t, "sessions", f"dạy {sessions} buổi/tuần (mục tiêu: {min_ses}–{max_ses} buổi)"))
         stats[t] = {"periods": len(lesson_slots), "sessions": sessions, "both_days": both_days,
                     "days": ndays, "target_days": tg,
                     "off_days": [d for d in days if not any((d, sh, q) in occ for sh in ("S", "C") for q in range(1, P + 1))]}

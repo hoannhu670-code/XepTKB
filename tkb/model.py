@@ -19,11 +19,12 @@ PREF_LABELS = {
     "s5c1": "Sáng dạy tiết 5 thì chiều không dạy tiết 1",
     "no_gap": "Hạn chế tiết trống giữa buổi",
     "load34": "Mỗi buổi dạy 3–4 tiết",
+    "sessions": "Mỗi giáo viên dạy 5–6 buổi/tuần (~20 tiết)",
 }
 DEFAULT_PRIORITY = list(PREF_LABELS.keys())
 # Trọng số cố định (phần mềm tự tối ưu, người dùng không cần chỉnh)
 WEIGHTS = {"gvcn_days": 300, "con_nho": 120, "o_xa": 60, "day_load": 40, "days": 45, "s5c1": 30, "no_t1": 20,
-           "no_last_c": 20, "no_gap": 20, "load34": 4, "edge": 3}
+           "no_last_c": 20, "no_gap": 20, "load34": 4, "sessions": 55, "edge": 3}
 PRIORITY_WEIGHTS = [300, 120, 60, 45, 30, 20, 8, 4]
 
 DEFAULT_TEACHER_PREFS = {"con_nho": False, "o_xa": False}
@@ -86,6 +87,8 @@ def empty_project() -> dict:
         "room_tin": 1,
         "san": 2,
         "time_limit": 120,
+        "min_sessions": 5,
+        "max_sessions": 6,
         "grades": [
             {"name": "6", "shift": "C", "classes": []},
             {"name": "7", "shift": "C", "classes": []},
